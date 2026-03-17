@@ -37,5 +37,21 @@ namespace SecureVideoStreaming.Services.Cryptography.Interfaces
         /// <param name="userId">ID del usuario</param>
         /// <param name="userEmail">Email del usuario para mayor entropía</param>
         byte[] DeriveHmacKeyForUser(int userId, string userEmail);
+
+        /// <summary>
+        /// Crea una copia de respaldo con marca de tiempo de las claves del servidor
+        /// </summary>
+        void BackupServerKeys();
+
+        /// <summary>
+        /// Restaura las claves del servidor desde la copia de respaldo más reciente disponible
+        /// </summary>
+        /// <returns>True si la restauración fue exitosa, false si no hay respaldo disponible</returns>
+        bool RestoreServerKeysFromBackup();
+
+        /// <summary>
+        /// Verifica si existen copias de respaldo de las claves del servidor
+        /// </summary>
+        bool BackupsExist();
     }
 }
