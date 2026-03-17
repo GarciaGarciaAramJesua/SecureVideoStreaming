@@ -269,7 +269,15 @@ Consulta `OTORGAR_PERMISOS_SQL.md` para configurar permisos correctamente.
 
 ---
 
-## 10. 📝 Licencia y Créditos
+## 11. 🛡️ Disponibilidad, Tolerancia a Fallos, Respaldo de Llaves y Redundancia
+
+La **disponibilidad del sistema** y la **tolerancia a fallos** se garantizan a través de múltiples mecanismos complementarios. A nivel de base de datos, Entity Framework Core está configurado con una política de reintentos automáticos (`EnableRetryOnFailure`: hasta 5 intentos con un retraso máximo de 30 segundos), lo que permite absorber fallas transitorias de conectividad sin que el servicio quede inactivo. Un middleware global de manejo de excepciones (`ErrorHandlingMiddleware`) intercepta cualquier error no controlado y lo mapea a respuestas HTTP estructuradas, evitando que fallos aislados propaguen errores no controlados. El endpoint `GET /api/health` verifica activamente la conectividad a la base de datos y la existencia de las claves del servidor, retornando `200 OK` cuando todos los componentes están operativos o `503 Service Unavailable` si alguno falla, lo que permite a orquestadores detectar estados degradados y actuar en consecuencia.
+
+El **respaldo de llaves** y la **redundancia** se implementan en `KeyManagementService` mediante un mecanismo automático de copias de seguridad. Cada vez que se genera un nuevo par de claves RSA-4096 del servidor, se crean inmediatamente copias con marca de tiempo en el directorio `Storage/Keys/Backups/` (ej. `server_private_key_20251208143022.pem`), incluyendo también el secreto maestro HMAC (`.master_secret_<timestamp>`). Antes de lanzar una excepción irrecuperable al intentar leer una clave principal ausente o corrupta, el servicio intenta automáticamente restaurar la copia de respaldo más reciente disponible. Esto garantiza que, ante pérdida accidental de los archivos de clave activos, el sistema pueda recuperarse sin intervención manual, preservando la capacidad de descifrar las KEK de todos los videos existentes almacenadas en la base de datos.
+
+---
+
+
 
 **Proyecto Académico** - ESCOM IPN 
 **Materia**: Selected Topics in Cryptography
